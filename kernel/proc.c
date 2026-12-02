@@ -12,6 +12,10 @@ struct cpu cpus[NCPU];
 struct proc proc[NPROC];
 
 #ifdef SCHED_MLFQ
+// Time interval selected in ticks at each level (0 = highest priority). Lower
+// levels get longer allotments, so CPU hogs run less often but for longer.
+// sched_seq increases on every dispatch; last_run records it, so the
+// smallest value in a queue is the process that ran longest ago.
 // time quantum in ticks for each MLFQ level (0 = highest priority)
 static int mlfq_quantum[MLFQ_NLEVELS] = {1, 2, 4};
 #endif
