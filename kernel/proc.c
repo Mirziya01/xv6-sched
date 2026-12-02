@@ -12,6 +12,10 @@ struct cpu cpus[NCPU];
 struct proc proc[NPROC];
 
 #ifdef SCHED_MLFQ
+// Time interval selected in ticks at each level (0 = highest priority). Lower
+// levels get longer allotments, so CPU hogs run less often but for longer.
+// sched_seq increases on every dispatch; last_run records it, so the
+// smallest value in a queue is the process that ran longest ago.
 // time quantum in ticks for each MLFQ level (0 = highest priority)
 static int mlfq_quantum[MLFQ_NLEVELS] = {1, 2, 4};
 #endif
@@ -593,19 +597,42 @@ yield(void)
   release(&p->lock);
 }
 
+#ifdef SCHED_MLFQ
+// Return 1 if some RUNNABLE process is in a higher-priority queue than
+// `level` (a smaller level number). The caller must hold no locks.
+static int
+mlfq_higher_runnable(int level)
+{
+  struct proc *q;
+
+  for (q = proc; q < &proc[NPROC]; q++) {
+    acquire(&q->lock);
+    if (q->state == RUNNABLE && q->level < level) {
+      release(&q->lock);
+      return 1;
+    }
+    release(&q->lock);
+  }
+  return 0;
+}
+#endif
+
 // Charge one timer tick to p. Returns 1 if p should give up the CPU.
 int
 proc_tick(struct proc *p)
 {
   int yield_now = 1;
+#ifdef SCHED_MLFQ
+  int level;
+#endif
 
   acquire(&p->lock);
   p->total_ticks++;
 #ifdef SCHED_MLFQ
   if (MLFQ_BOOST && ticks % MLFQ_BOOST_INTERVAL == 0) {
-    // clockintr() just boosted everyone, this process included.
-    // Don't charge this tick against its fresh level-0 quantum;
-    // yield so the scheduler re-picks among the boosted processes.
+    // clockintr() just boosted everyone, p included. Do not charge this
+    // tick against its fresh level-0 quantum; yield so the scheduler
+    // re-picks among the boosted processes.
   } else {
     p->ticks_at_level++;
     if (p->ticks_at_level >= mlfq_quantum[p->level]) {
@@ -616,10 +643,19 @@ proc_tick(struct proc *p)
       yield_now = 0; // quantum not used up yet
     }
   }
+  level = p->level;
 #else
   p->ticks_at_level++;
 #endif
   release(&p->lock);
+
+#ifdef SCHED_MLFQ
+  // Rule 1: do not let a lower-priority process keep the CPU while a
+  // higher-priority one is waiting. Done after releasing p->lock so we
+  // never hold two process locks at once.
+  if (!yield_now && mlfq_higher_runnable(level))
+    yield_now = 1;
+#endif
   return yield_now;
 }
 
