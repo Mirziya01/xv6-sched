@@ -166,7 +166,6 @@ found:
   p->finish = -1;
   p->ctx_switches = 0;
   p->last_run = 0;
-  
 
   return p;
 }
@@ -421,7 +420,7 @@ kwait(uint64 addr, uint64 psaddr)
         acquire(&pp->lock);
 
         havekids = 1;
-                if (pp->state == ZOMBIE) {
+        if (pp->state == ZOMBIE) {
           // Found one.
           pid = pp->pid;
           if (addr != 0 &&
@@ -434,8 +433,8 @@ kwait(uint64 addr, uint64 psaddr)
           if (psaddr != 0) {
             struct pstat st;
             fill_pstat(pp, &st);
-            if (copyout(p->pagetable, p->sz, psaddr, (char *)&st,
-                        sizeof(st)) < 0) {
+            if (copyout(p->pagetable, p->sz, psaddr, (char *)&st, sizeof(st)) <
+                0) {
               release(&pp->lock);
               release(&wait_lock);
               return -1;
