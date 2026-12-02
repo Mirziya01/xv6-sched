@@ -24,8 +24,10 @@ burn(int cpu_ticks, int trace)
   int last = -1;
 
   for (;;) {
-    for (int j = 0; j < 100000; j++)
+    for (int j = 0; j < 100000; j++) {
       x++;
+      x;
+    }
     if (getpinfo(getpid(), &st) < 0)
       exit(1);
     if (trace && st.level != last) {
@@ -127,8 +129,10 @@ interactive(int rounds)
   int total = 0, worst = 0;
 
   for (int i = 0; i < rounds; i++) {
-    for (int j = 0; j < 20000; j++)
+    for (int j = 0; j < 20000; j++) {
       x++;
+      x;
+    }
     int t0 = uptime();
     pause(1);
     int lat = uptime() - t0;
