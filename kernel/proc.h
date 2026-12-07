@@ -88,16 +88,16 @@ struct proc {
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
-  
+
   // MLFQ + metrics (protected by p->lock)
-  int level;              // current queue, 0 = highest priority
-  int ticks_at_level;     // ticks used at the current level
-  int total_ticks;        // total CPU ticks used
-  int arrival;            // tick when process was created
-  int first_run;          // tick of first time scheduled (-1 = never)
-  int finish;             // tick when process exited (-1 = not yet)
-  int ctx_switches;       // times scheduled onto a CPU
-  int last_run;           // dispatch sequence number (smaller = ran longer ago)
+  int level;          // current queue, 0 = highest priority
+  int ticks_at_level; // ticks used at the current level
+  int total_ticks;    // total CPU ticks used
+  int arrival;        // tick when process was created
+  int first_run;      // tick of first time scheduled (-1 = never)
+  int finish;         // tick when process exited (-1 = not yet)
+  int ctx_switches;   // times scheduled onto a CPU
+  int last_run;       // dispatch sequence number (smaller = ran longer ago)
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
@@ -127,8 +127,8 @@ struct proc {
 #define MLFQ_NLEVELS 3
 
 #ifndef MLFQ_BOOST
-#define MLFQ_BOOST 1            // 1 = boost on, 0 = off
+#define MLFQ_BOOST 1 // 1 = boost on, 0 = off
 #endif
 #ifndef MLFQ_BOOST_INTERVAL
-#define MLFQ_BOOST_INTERVAL 20  // ticks between boosts
+#define MLFQ_BOOST_INTERVAL 20 // ticks between boosts
 #endif
