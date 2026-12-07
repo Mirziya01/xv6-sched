@@ -193,8 +193,8 @@ test_starvation(void)
     live--;
   }
   getpinfo(hog, &st);
-  printf("long job: %d CPU ticks in %d ticks, final level %d\n",
-         st.total_ticks, uptime() - start, st.level);
+  printf("long job: %d CPU ticks in %d ticks, final level %d\n", st.total_ticks,
+         uptime() - start, st.level);
   kill(hog);
   while (waitpinfo(&status, &st) > 0)
     ; // reap the short jobs and the long job
