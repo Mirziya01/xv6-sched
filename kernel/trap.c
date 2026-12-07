@@ -81,6 +81,9 @@ usertrap(void)
   if (killed(p))
     kexit(-1);
 
+  // Charge this tick to the process; the scheduler policy decides
+  // whether it should give up the CPU.
+
   // give up the CPU if this is a timer interrupt.
   if (which_dev == 2) {
     if (proc_tick(p))
@@ -154,6 +157,9 @@ kerneltrap()
            r_stval());
     panic("kerneltrap");
   }
+
+  // Charge this tick to the process; the scheduler policy decides
+  // whether it should give up the CPU.
 
   // give up the CPU if this is a timer interrupt.
   if (which_dev == 2 && myproc() != 0) {
