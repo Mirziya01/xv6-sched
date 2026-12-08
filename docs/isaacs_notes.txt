@@ -1,0 +1,8 @@
+A proportional-share Lottery Scheduler in which processes are assigned tickets and a winning ticket is selected randomly at each scheduling decision.
+
+Mac env setup:
+https://garbagecollected.org/2024/08/01/install-xv6/
+https://adielbm.github.io/notes/Computing/OS/misc/xv6-on-macOS
+
+Notes:
+https://github.com/palladian1/xv6-annotated
