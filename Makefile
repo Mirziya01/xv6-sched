@@ -14,6 +14,7 @@ OBJS = \
   $K/vm.o \
   $K/proc.o \
   $K/mlfq.o \
+  $K/lottery.o \
   $K/schedstat.o \
   $K/swtch.o \
   $K/trampoline.o \
@@ -162,6 +163,7 @@ UPROGS=\
 	$U/_sched_test\
 	$U/_mlfq_test\
 	$U/_sched_bench\
+	$U/_lottery_test\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

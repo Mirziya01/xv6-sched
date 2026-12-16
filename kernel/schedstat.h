@@ -25,5 +25,6 @@ struct schedstat {
 #define SC_SET_BOOST      2 // a = boost interval in ticks (0 = off)
 #define SC_SET_LEVELS     3 // a = number of levels (1..5)
 #define SC_SET_QUANTUM    4 // a = level, b = allotment in ticks
-#define SC_GET_SCHED      5 // returns 1 for the MLFQ build, 0 for round robin
+#define SC_GET_SCHED      5 // returns 1 for MLFQ, 2 for lottery, 0 for round robin
 #define SC_RESET_DEFAULTS 6 // default levels, allotments and boost interval
+#define SC_SET_TICKETS    7 // a = number of lottery tickets for the calling process

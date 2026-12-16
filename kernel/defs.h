@@ -109,6 +109,8 @@ int             sched_tick(struct proc*);
 
 // mlfq.c
 struct proc*    mlfq_pick(void);
+struct proc*    lottery_pick(void);
+int             lottery_set_tickets(int);
 int             mlfq_tick(struct proc*);
 int             mlfq_boost_due(void);
 void            mlfq_boost(void);

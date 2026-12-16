@@ -97,6 +97,7 @@ struct proc {
   int first_run;      // tick of first time scheduled (-1 = never)
   int finish;         // tick when process exited (-1 = not yet)
   int ctx_switches;   // times scheduled onto a CPU
+  int tickets;        // lottery scheduling: number of tickets held
   int last_run;       // dispatch sequence number (smaller = ran longer ago)
   int runnable_ticks; // ticks spent RUNNABLE (waiting for the CPU)
   int sleep_ticks;    // ticks spent SLEEPING (blocked, not waiting)
