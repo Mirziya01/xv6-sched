@@ -172,8 +172,8 @@ sys_getschedstat(void)
 
   argaddr(0, &addr);
   schedstat_snapshot(&s);
-  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&s,
-              sizeof(s)) < 0)
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&s, sizeof(s)) <
+      0)
     return -1;
   return 0;
 }

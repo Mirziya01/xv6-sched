@@ -5,7 +5,7 @@ struct pstat {
   int pid;
   int level;
   int ticks_at_level;
-  int total_ticks;    // ticks spent RUNNING (CPU time)
+  int total_ticks; // ticks spent RUNNING (CPU time)
   int arrival;
   int first_run;
   int finish;
