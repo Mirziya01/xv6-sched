@@ -1,0 +1,21 @@
+== mix: interactive wakeup delay (ticks per wakeup), CPU-bound turnaround
+nh=2 ni=1 | RR delay 1.00+-0.00 cputurn 40.0+-0.0 | MLFQ delay 0.05+-0.05 cputurn 39.1+-0.8 | LOTTERY delay 1.84+-0.57 cputurn 37.9+-2.6
+nh=4 ni=1 | RR delay 3.00+-0.00 cputurn 80.0+-0.0 | MLFQ delay 0.17+-0.15 cputurn 77.6+-0.6 | LOTTERY delay 3.92+-1.21 cputurn 72.8+-1.2
+nh=8 ni=1 | RR delay 7.00+-0.00 cputurn 160.0+-0.0 | MLFQ delay 0.50+-0.28 cputurn 159.4+-0.6 | LOTTERY delay 8.57+-2.53 cputurn 145.6+-2.7
+== short: short-job turnaround, response, long-job turnaround
+nl=1 ns=2 | RR short 7.0+-0.0 resp 1.5 long 24.0+-0.0 | MLFQ short 4.2+-1.1 resp 0.5 long 24.0+-0.0 | LOTTERY short 7.3+-2.0 resp 2.0 long 23.8+-0.6
+nl=1 ns=4 | RR short 11.0+-0.0 resp 2.5 long 28.0+-0.0 | MLFQ short 7.8+-1.6 resp 1.5 long 28.0+-0.0 | LOTTERY short 10.6+-1.9 resp 4.2 long 27.7+-0.7
+nl=1 ns=8 | RR short 19.0+-0.0 resp 4.5 long 37.0+-0.0 | MLFQ short 16.6+-1.2 resp 3.5 long 36.0+-0.0 | LOTTERY short 17.2+-1.9 resp 6.8 long 35.0+-1.8
+nl=2 ns=2 | RR short 10.0+-0.0 resp 2.5 long 44.0+-0.0 | MLFQ short 5.0+-2.0 resp 0.5 long 43.5+-0.6 | LOTTERY short 9.1+-3.8 resp 3.0 long 41.9+-1.7
+nl=2 ns=4 | RR short 14.0+-0.0 resp 3.5 long 48.0+-0.0 | MLFQ short 8.8+-2.7 resp 1.5 long 46.8+-1.2 | LOTTERY short 13.8+-3.7 resp 4.4 long 46.5+-1.1
+nl=2 ns=8 | RR short 22.0+-0.0 resp 5.5 long 57.0+-0.0 | MLFQ short 17.4+-1.7 resp 3.5 long 55.3+-0.7 | LOTTERY short 19.6+-2.0 resp 8.4 long 53.4+-1.7
+nl=4 ns=2 | RR short 16.0+-0.0 resp 4.5 long 84.0+-0.0 | MLFQ short 7.8+-4.3 resp 0.5 long 81.3+-0.9 | LOTTERY short 16.0+-7.2 resp 4.0 long 77.9+-2.3
+nl=4 ns=4 | RR short 20.0+-0.0 resp 5.5 long 88.0+-0.0 | MLFQ short 12.8+-3.6 resp 1.5 long 85.2+-0.9 | LOTTERY short 17.6+-3.8 resp 7.0 long 80.8+-2.6
+nl=4 ns=8 | RR short 28.0+-0.0 resp 7.5 long 97.0+-0.0 | MLFQ short 21.5+-3.2 resp 3.5 long 94.2+-1.5 | LOTTERY short 25.5+-6.2 resp 9.9 long 90.5+-1.8
+== scale: n equal 10-tick jobs: mean turnaround, spread between jobs, decision cost (instructions)
+n= 1 | RR turn 10.0+-0.0 decision 614 instr | MLFQ turn 10.0+-0.0 decision 11800 instr | LOTTERY turn 10.0+-0.0 decision 12384 instr
+n= 2 | RR turn 20.0+-0.0 decision 414 instr | MLFQ turn 19.5+-0.5 decision 11806 instr | LOTTERY turn 19.1+-0.8 decision 12473 instr
+n= 4 | RR turn 40.0+-0.0 decision 307 instr | MLFQ turn 37.8+-0.7 decision 11816 instr | LOTTERY turn 35.1+-1.9 decision 12652 instr
+n= 8 | RR turn 80.0+-0.0 decision 253 instr | MLFQ turn 78.4+-0.8 decision 11836 instr | LOTTERY turn 69.8+-3.8 decision 13014 instr
+n=16 | RR turn 160.0+-0.0 decision 227 instr | MLFQ turn 159.6+-0.5 decision 11878 instr | LOTTERY turn 136.8+-3.5 decision 13753 instr
+n=32 | RR turn 320.0+-0.0 decision 214 instr | MLFQ turn 320.3+-0.2 decision 11966 instr | LOTTERY turn 279.8+-2.7 decision 15240 instr

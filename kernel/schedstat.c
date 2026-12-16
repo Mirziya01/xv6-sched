@@ -67,6 +67,7 @@ fill_pstat(struct proc *p, struct pstat *st)
   st->runnable_ticks = p->runnable_ticks;
   st->sleep_ticks = p->sleep_ticks;
   st->max_wait = p->max_wait;
+  st->tickets = p->tickets;
 }
 
 // Classify every process by the state it was in during the tick that just

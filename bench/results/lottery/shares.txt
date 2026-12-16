@@ -1,0 +1,36 @@
+$ lottery_test 100 10
+lottery_test: 3 children, window 100 ticks, 10 trial(s)
+child	tickets	expected%	cpu ticks	actual%
+0	10	16.6		173		17.3
+1	20	33.3		346		34.6
+2	30	50.0		481		48.1
+total cpu ticks=1000, largest error=1.9 percentage points
+$ lottery_test 100 10 10 90
+lottery_test: 2 children, window 100 ticks, 10 trial(s)
+child	tickets	expected%	cpu ticks	actual%
+0	10	10.0		106		10.6
+1	90	90.0		894		89.4
+total cpu ticks=1000, largest error=0.6 percentage points
+$ lottery_test 100 10 50 100
+lottery_test: 2 children, window 100 ticks, 10 trial(s)
+child	tickets	expected%	cpu ticks	actual%
+0	50	33.3		352		35.2
+1	100	66.6		648		64.8
+total cpu ticks=1000, largest error=1.9 percentage points
+$ lottery_test 100 10 10 10 10 10
+lottery_test: 4 children, window 100 ticks, 10 trial(s)
+child	tickets	expected%	cpu ticks	actual%
+0	10	25.0		251		25.1
+1	10	25.0		278		27.8
+2	10	25.0		233		23.3
+3	10	25.0		238		23.8
+total cpu ticks=1000, largest error=2.8 percentage points
+$ lottery_test 100 10 10 20 30 40
+lottery_test: 4 children, window 100 ticks, 10 trial(s)
+child	tickets	expected%	cpu ticks	actual%
+0	10	10.0		104		10.4
+1	20	20.0		201		20.1
+2	30	30.0		297		29.7
+3	40	40.0		398		39.8
+total cpu ticks=1000, largest error=0.4 percentage points
+$ 

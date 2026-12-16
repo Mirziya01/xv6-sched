@@ -172,6 +172,8 @@ mlfq_ctl(int op, int a, int b)
   case SC_GET_SCHED: // 1 = MLFQ build, 0 = round robin build
 #ifdef SCHED_MLFQ
     return 1;
+#elif defined(SCHED_LOTTERY)
+    return 2;
 #else
     return 0;
 #endif

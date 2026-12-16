@@ -160,6 +160,8 @@ sys_schedctl(void)
   argint(0, &op);
   argint(1, &a);
   argint(2, &b);
+  if (op == SC_SET_TICKETS)
+    return lottery_set_tickets(a);
   return mlfq_ctl(op, a, b);
 }
 

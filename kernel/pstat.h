@@ -13,6 +13,7 @@ struct pstat {
   int runnable_ticks; // ticks spent RUNNABLE, waiting for the CPU
   int sleep_ticks;    // ticks spent SLEEPING (blocked), not counted as waiting
   int max_wait;       // longest streak of consecutive RUNNABLE ticks
+  int tickets;        // lottery tickets held (lottery build)
 };
 
 #endif

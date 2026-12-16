@@ -158,6 +158,7 @@ found:
   p->finish = -1;
   p->ctx_switches = 0;
   p->last_run = 0;
+  p->tickets = LOTTERY_DEFAULT_TICKETS;
   p->runnable_ticks = 0;
   p->sleep_ticks = 0;
   p->wait_run = 0;
@@ -305,6 +306,7 @@ kfork(void)
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
+  np->tickets = p->tickets; // a child holds as many tickets as its parent
 
   pid = np->pid;
 
@@ -504,6 +506,13 @@ scheduler(void)
 
 #ifdef SCHED_MLFQ
     p = mlfq_pick(); // returns the chosen process locked
+    if (p) {
+      dispatch(c, p, &t0);
+      release(&p->lock);
+      found = 1;
+    }
+#elif defined(SCHED_LOTTERY)
+    p = lottery_pick(); // returns the winner locked
     if (p) {
       dispatch(c, p, &t0);
       release(&p->lock);
