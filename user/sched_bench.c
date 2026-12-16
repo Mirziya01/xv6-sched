@@ -18,11 +18,11 @@
 #include "kernel/schedstat.h"
 #include "user/user.h"
 
-#define HOG_TICKS 20  // CPU time of a long CPU-bound job
-#define SHORT_TICKS 2 // CPU time of a short job
-#define INT_ROUNDS 10 // wakeups of an interactive job
-#define WINDOW 100    // length of the starvation window, in ticks
-#define MAXJOBS 48
+#define HOG_TICKS   20  // CPU time of a long CPU-bound job
+#define SHORT_TICKS 2   // CPU time of a short job
+#define INT_ROUNDS  10  // wakeups of an interactive job
+#define WINDOW      100 // length of the starvation window, in ticks
+#define MAXJOBS     48
 
 // Spin until this process has been charged `cpu_ticks` ticks of CPU time.
 static void
@@ -98,8 +98,8 @@ print_job(char *exp, int a, int b, int rep, int kind, struct pstat *st,
 {
   printf("J,%s,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", exp, a, b, rep,
          kind_name[kind], st->arrival, st->first_run, st->finish,
-         st->total_ticks, st->runnable_ticks, st->sleep_ticks,
-         st->ctx_switches, st->max_wait, extra);
+         st->total_ticks, st->runnable_ticks, st->sleep_ticks, st->ctx_switches,
+         st->max_wait, extra);
 }
 
 static void
