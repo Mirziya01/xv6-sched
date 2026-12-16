@@ -10,5 +10,6 @@ _*
 /user/usys.S
 .gdbinit
 TAGS
+/bench/build/
 
 .DS_Store

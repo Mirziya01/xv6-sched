@@ -7,6 +7,7 @@
 #include "proc.h"
 #include "vm.h"
 #include "pstat.h"
+#include "schedstat.h"
 
 extern struct proc proc[NPROC];
 
@@ -138,14 +139,7 @@ sys_getpinfo(void)
   for (p = proc; p < &proc[NPROC]; p++) {
     acquire(&p->lock);
     if (p->state != UNUSED && p->pid == pid) {
-      st.pid = p->pid;
-      st.level = p->level;
-      st.ticks_at_level = p->ticks_at_level;
-      st.total_ticks = p->total_ticks;
-      st.arrival = p->arrival;
-      st.first_run = p->first_run;
-      st.finish = p->finish;
-      st.ctx_switches = p->ctx_switches;
+      fill_pstat(p, &st);
       release(&p->lock);
       if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&st,
                   sizeof(st)) < 0)
@@ -155,4 +149,31 @@ sys_getpinfo(void)
     release(&p->lock);
   }
   return -1;
+}
+
+// schedctl(op, a, b): configure the scheduler (see schedstat.h).
+uint64
+sys_schedctl(void)
+{
+  int op, a, b;
+
+  argint(0, &op);
+  argint(1, &a);
+  argint(2, &b);
+  return mlfq_ctl(op, a, b);
+}
+
+// getschedstat(&s): copy the scheduling-overhead counters to user space.
+uint64
+sys_getschedstat(void)
+{
+  uint64 addr;
+  struct schedstat s;
+
+  argaddr(0, &addr);
+  schedstat_snapshot(&s);
+  if (copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&s,
+              sizeof(s)) < 0)
+    return -1;
+  return 0;
 }

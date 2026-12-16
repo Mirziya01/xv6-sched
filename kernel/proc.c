@@ -6,19 +6,11 @@
 #include "proc.h"
 #include "defs.h"
 #include "pstat.h"
+#include "schedstat.h"
 
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
-
-#ifdef SCHED_MLFQ
-// Time interval selected in ticks at each level (0 = highest priority). Lower
-// levels get longer allotments, so CPU hogs run less often but for longer.
-// sched_seq increases on every dispatch; last_run records it, so the
-// smallest value in a queue is the process that ran longest ago.
-// time quantum in ticks for each MLFQ level (0 = highest priority)
-static int mlfq_quantum[MLFQ_NLEVELS] = {1, 2, 4};
-#endif
 
 struct proc *initproc;
 
@@ -166,6 +158,10 @@ found:
   p->finish = -1;
   p->ctx_switches = 0;
   p->last_run = 0;
+  p->runnable_ticks = 0;
+  p->sleep_ticks = 0;
+  p->wait_run = 0;
+  p->max_wait = 0;
 
   return p;
 }
@@ -386,20 +382,6 @@ kexit(int status)
   panic("zombie exit");
 }
 
-// Snapshot p's metrics into *st. Caller must hold p->lock.
-static void
-fill_pstat(struct proc *p, struct pstat *st)
-{
-  st->pid = p->pid;
-  st->level = p->level;
-  st->ticks_at_level = p->ticks_at_level;
-  st->total_ticks = p->total_ticks;
-  st->arrival = p->arrival;
-  st->first_run = p->first_run;
-  st->finish = p->finish;
-  st->ctx_switches = p->ctx_switches;
-}
-
 // Wait for a child process to exit and return its pid.
 // Return -1 if this process has no children.
 int
@@ -464,10 +446,40 @@ kwait(uint64 addr, uint64 psaddr)
   }
 }
 
+// Run p on this CPU until it gives the CPU back.
+// p->lock must be held and p must be RUNNABLE; the lock is still held on
+// return. *t0 is when the current scheduling decision started: the time from
+// then until the switch is counted as scheduling overhead.
+static void
+dispatch(struct cpu *c, struct proc *p, uint64 *t0)
+{
+  // Switch to chosen process.  It is the process's job
+  // to release its lock and then reacquire it
+  // before jumping back to us.
+  p->state = RUNNING;
+  c->proc = p;
+
+  if (p->first_run == -1)
+    p->first_run = ticks;
+  p->ctx_switches++;
+  p->last_run = ++sched_seq;
+
+  schedstat_add(SS_DECISION, r_time() - *t0);
+  swtch(&c->context, &p->context);
+
+  // Don't re-enable interrupts on release.
+  mycpu()->intena = 0;
+
+  // Process is done running for now.
+  // It should have changed its p->state before coming back.
+  c->proc = 0;
+  *t0 = r_time();
+}
+
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
-//  - choose a process to run.
+//  - choose a process to run (the policy: round robin here, or mlfq.c).
 //  - swtch to start running that process.
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
@@ -487,72 +499,27 @@ scheduler(void)
     intr_on();
     intr_off();
 
+    uint64 t0 = r_time();
     int found = 0;
 
 #ifdef SCHED_MLFQ
-    struct proc *best = 0;
-    int best_level = 0, best_seq = 0;
-
-    // pass 1: find the best RUNNABLE process, holding one lock at a time
-    for (p = proc; p < &proc[NPROC]; p++) {
-      acquire(&p->lock);
-      if (p->state == RUNNABLE &&
-          (best == 0 || p->level < best_level ||
-           (p->level == best_level && p->last_run < best_seq))) {
-        best = p;
-        best_level = p->level;
-        best_seq = p->last_run;
-      }
+    p = mlfq_pick(); // returns the chosen process locked
+    if (p) {
+      dispatch(c, p, &t0);
       release(&p->lock);
-    }
-
-    // pass 2: lock the winner and re-check that it is still RUNNABLE
-    if (best) {
-      p = best;
-      acquire(&p->lock);
-      if (p->state == RUNNABLE) {
-        p->state = RUNNING;
-        c->proc = p;
-
-        if (p->first_run == -1)
-          p->first_run = ticks;
-        p->ctx_switches++;
-        p->last_run = ++sched_seq;
-
-        swtch(&c->context, &p->context);
-
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
-
-        // Process is done running for now.
-        c->proc = 0;
-        found = 1;
-      }
-      release(&p->lock);
+      found = 1;
     }
 #else
-    // Round Robin (Default)
+    // Round robin: run each RUNNABLE process in table order.
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if (p->state == RUNNABLE) {
-        p->state = RUNNING;
-        c->proc = p;
-
-        if (p->first_run == -1)
-          p->first_run = ticks;
-        p->ctx_switches++;
-        p->last_run = ++sched_seq;
-
-        swtch(&c->context, &p->context);
-
-        mycpu()->intena = 0;
-        c->proc = 0;
+        dispatch(c, p, &t0);
         found = 1;
       }
       release(&p->lock);
     }
 #endif
-
     if (found == 0) {
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
@@ -598,82 +565,27 @@ yield(void)
   release(&p->lock);
 }
 
-#ifdef SCHED_MLFQ
-// Return 1 if some RUNNABLE process is in a higher-priority queue than
-// `level` (a smaller level number). The caller must hold no locks.
-static int
-mlfq_higher_runnable(int level)
-{
-  struct proc *q;
-
-  for (q = proc; q < &proc[NPROC]; q++) {
-    acquire(&q->lock);
-    if (q->state == RUNNABLE && q->level < level) {
-      release(&q->lock);
-      return 1;
-    }
-    release(&q->lock);
-  }
-  return 0;
-}
-#endif
-
-// Charge one timer tick to p. Returns 1 if p should give up the CPU.
+// Called from the timer interrupt for the process that was running.
+// Charges the tick as CPU time and returns 1 if the process should give up
+// the CPU (round robin: always; MLFQ: when its allotment is used up or a
+// higher-priority process is waiting).
 int
-proc_tick(struct proc *p)
+sched_tick(struct proc *p)
 {
-  int yield_now = 1;
-#ifdef SCHED_MLFQ
-  int level;
-#endif
+  uint64 t0 = r_time();
+  int yield_now;
 
   acquire(&p->lock);
   p->total_ticks++;
-#ifdef SCHED_MLFQ
-  if (MLFQ_BOOST && ticks % MLFQ_BOOST_INTERVAL == 0) {
-    // clockintr() just boosted everyone, p included. Do not charge this
-    // tick against its fresh level-0 quantum; yield so the scheduler
-    // re-picks among the boosted processes.
-  } else {
-    p->ticks_at_level++;
-    if (p->ticks_at_level >= mlfq_quantum[p->level]) {
-      if (p->level < MLFQ_NLEVELS - 1)
-        p->level++; // used its allotment: demote
-      p->ticks_at_level = 0;
-    } else {
-      yield_now = 0; // quantum not used up yet
-    }
-  }
-  level = p->level;
-#else
-  p->ticks_at_level++;
-#endif
   release(&p->lock);
 
 #ifdef SCHED_MLFQ
-  // Rule 1: do not let a lower-priority process keep the CPU while a
-  // higher-priority one is waiting. Done after releasing p->lock so we
-  // never hold two process locks at once.
-  if (!yield_now && mlfq_higher_runnable(level))
-    yield_now = 1;
+  yield_now = mlfq_tick(p);
+#else
+  yield_now = 1;
 #endif
+  schedstat_add(SS_TICK, r_time() - t0);
   return yield_now;
-}
-
-// Move every live process back to the top queue.
-void
-mlfq_boost(void)
-{
-  struct proc *p;
-
-  for (p = proc; p < &proc[NPROC]; p++) {
-    acquire(&p->lock);
-    if (p->state != UNUSED) {
-      p->level = 0;
-      p->ticks_at_level = 0;
-    }
-    release(&p->lock);
-  }
 }
 
 // A fork child's very first scheduling by scheduler()

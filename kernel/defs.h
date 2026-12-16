@@ -1,5 +1,7 @@
 // clang-format off
 struct buf;
+struct pstat;
+struct schedstat;
 struct context;
 struct file;
 struct inode;
@@ -103,8 +105,21 @@ void            yield(void);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
-int             proc_tick(struct proc*);
+int             sched_tick(struct proc*);
+
+// mlfq.c
+struct proc*    mlfq_pick(void);
+int             mlfq_tick(struct proc*);
+int             mlfq_boost_due(void);
 void            mlfq_boost(void);
+int             mlfq_ctl(int, int, int);
+
+// schedstat.c
+void            fill_pstat(struct proc*, struct pstat*);
+void            procstats_tick(void);
+void            schedstat_add(int, uint64);
+void            schedstat_reset(void);
+void            schedstat_snapshot(struct schedstat*);
 
 // swtch.S
 void            swtch(struct context*, struct context*);

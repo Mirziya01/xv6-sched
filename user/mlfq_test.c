@@ -69,7 +69,7 @@ print_row(char *name, struct pstat *st)
   int turn = st->finish - st->arrival;
 
   printf("%s\t%d\t%d\t%d\t%d\t%d\t%d\n", name, st->pid, st->total_ticks, turn,
-         st->first_run - st->arrival, turn - st->total_ticks, st->level);
+         st->first_run - st->arrival, st->runnable_ticks, st->level);
 }
 
 // Reap `n` children and print one row per child, in the order they finish.
