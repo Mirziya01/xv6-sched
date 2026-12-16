@@ -89,7 +89,7 @@ struct proc {
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
 
-  // MLFQ + metrics (protected by p->lock)
+  // Scheduler policy state and metrics (protected by p->lock)
   int level;          // current queue, 0 = highest priority
   int ticks_at_level; // ticks used at the current level
   int total_ticks;    // total CPU ticks used
@@ -98,6 +98,10 @@ struct proc {
   int finish;         // tick when process exited (-1 = not yet)
   int ctx_switches;   // times scheduled onto a CPU
   int last_run;       // dispatch sequence number (smaller = ran longer ago)
+  int runnable_ticks; // ticks spent RUNNABLE (waiting for the CPU)
+  int sleep_ticks;    // ticks spent SLEEPING (blocked, not waiting)
+  int wait_run;       // current streak of consecutive RUNNABLE ticks
+  int max_wait;       // longest such streak (starvation measure)
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
@@ -112,23 +116,3 @@ struct proc {
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
 };
-
-// ---- MLFQ scheduler (compiled in with SCHED=MLFQ) ----
-//  1. A RUNNABLE process in a higher queue (smaller level) always runs
-//     before one in a lower queue. A running process is preempted at the
-//     next timer tick if a higher-priority process is waiting.
-//  2. Within a queue, processes run round robin (ordered by last_run).
-//  3. New processes start at level 0.
-//  4. A process that uses up its time allotment at a level (total ticks
-//     spent there, not per slice) moves down one level.
-//  5. Every MLFQ_BOOST_INTERVAL ticks all processes return to level 0
-//     (disabled with BOOST=0), so CPU-bound processes cannot starve.
-
-#define MLFQ_NLEVELS 3
-
-#ifndef MLFQ_BOOST
-#define MLFQ_BOOST 1 // 1 = boost on, 0 = off
-#endif
-#ifndef MLFQ_BOOST_INTERVAL
-#define MLFQ_BOOST_INTERVAL 20 // ticks between boosts
-#endif

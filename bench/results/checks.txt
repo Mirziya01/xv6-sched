@@ -1,0 +1,11 @@
+PASS | RR: wakeup delay of an interactive job = (CPU-bound jobs - 1) ticks | RR delay [1.0, 3.0, 7.0]
+PASS | MLFQ: interactive wakeup delay below 1 tick in every mix | max 0.55 ticks
+PASS | MLFQ: short jobs behind long jobs finish sooner than under RR (9 configs) | gain 13% to 52%
+PASS | MLFQ: long jobs are not delayed (within 1 tick of RR, 9 configs) | worst difference +0.0 ticks
+PASS | MLFQ without boost: the long job starves (share < 5%, waits > 90 ticks) | share 3.0%, longest wait 95 ticks
+PASS | MLFQ with boost interval I: longest wait is at most I ticks | waits [3.0, 5.0, 15.0, 45.0, 67.4]
+PASS | MLFQ: long-job share grows as the boost interval shrinks | shares [40.7, 31.7, 17.5, 8.6, 5.8, 3.0] %
+PASS | Equal CPU-bound jobs: MLFQ mean turnaround is not worse than RR (n = 1..32) | MLFQ vs RR: [0.0, -2.5, -5.6, -2.0, -0.2, 0.1] %
+PASS | One level with a 1-tick allotment behaves like round robin | delay 1.80 vs 1.80
+PASS | Time accounting: turnaround = CPU + runnable + sleeping (within 3 ticks) | 0 of 7103 jobs outside
+PASS | Waiting excludes sleeping: sleep is recorded and never also billed as waiting | min sleep 10 ticks; 0 of 500 interactive jobs double-count

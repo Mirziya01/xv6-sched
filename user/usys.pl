@@ -45,3 +45,5 @@ entry("uptime");
 entry("sync");
 entry("getpinfo");
 entry("waitpinfo");
+entry("schedctl");
+entry("getschedstat");

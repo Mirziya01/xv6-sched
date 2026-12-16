@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "schedstat.h"
 
 struct spinlock tickslock;
 uint ticks;
@@ -86,7 +87,7 @@ usertrap(void)
 
   // give up the CPU if this is a timer interrupt.
   if (which_dev == 2) {
-    if (proc_tick(p))
+    if (sched_tick(p))
       yield();
   }
 
@@ -163,7 +164,7 @@ kerneltrap()
 
   // give up the CPU if this is a timer interrupt.
   if (which_dev == 2 && myproc() != 0) {
-    if (proc_tick(myproc()))
+    if (sched_tick(myproc()))
       yield();
   }
 
@@ -177,12 +178,18 @@ void
 clockintr()
 {
   if (cpuid() == 0) {
+    // Classify process states before wakeup() makes sleepers RUNNABLE, so a
+    // process woken by this very tick is not billed as waiting for it.
+    uint64 t0 = r_time();
+    procstats_tick();
+    schedstat_add(SS_STATS, r_time() - t0);
+
     acquire(&tickslock);
     ticks++;
     wakeup(&ticks);
     release(&tickslock);
 #ifdef SCHED_MLFQ
-    if (MLFQ_BOOST && ticks % MLFQ_BOOST_INTERVAL == 0)
+    if (mlfq_boost_due())
       mlfq_boost();
 #endif
   }

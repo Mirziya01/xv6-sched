@@ -2,6 +2,7 @@
 
 struct stat;
 struct pstat;
+struct schedstat;
 
 // system calls
 int fork(void);
@@ -28,6 +29,8 @@ int uptime(void);
 int sync(void);
 int getpinfo(int, struct pstat *);
 int waitpinfo(int *, struct pstat *);
+int schedctl(int, int, int);
+int getschedstat(struct schedstat *);
 
 // ulib.c
 int stat(const char *, struct stat *);

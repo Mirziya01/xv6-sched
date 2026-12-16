@@ -51,7 +51,7 @@ main(int argc, char *argv[])
       break;
     int turn = st.finish - st.arrival;
     int resp = st.first_run - st.arrival;
-    int waiting = turn - st.total_ticks;
+    int waiting = st.runnable_ticks; // runnable only: sleeping is not waiting
     printf("%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", pid, st.arrival,
            st.first_run, st.finish, st.total_ticks, turn, resp, waiting,
            st.ctx_switches);

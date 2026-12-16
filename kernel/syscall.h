@@ -23,3 +23,5 @@
 #define SYS_sync      22
 #define SYS_getpinfo  23
 #define SYS_waitpinfo 24
+#define SYS_schedctl  25
+#define SYS_getschedstat 26
